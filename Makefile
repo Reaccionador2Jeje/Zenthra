@@ -6,11 +6,11 @@ bootloader:
 kernel:
 	$(MAKE) -C kernel/zhk
 image: all
-	./scripts/build-image.sh
+	sh ./scripts/build-image.sh
 run: image
-	./scripts/run-qemu.sh
+	sh ./scripts/run-qemu.sh
 check:
-	./scripts/check-source.sh
+	sh ./scripts/check-source.sh
 clean:
 	$(MAKE) -C boot/zentboot clean
 	$(MAKE) -C kernel/zhk clean
