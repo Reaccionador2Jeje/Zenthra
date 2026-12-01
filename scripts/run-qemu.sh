@@ -9,8 +9,8 @@ find_first() {
     done
     return 1
 }
-OVMF_CODE=${OVMF_CODE:-$(find_first /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF_CODE.fd || true)}
-OVMF_VARS_TEMPLATE=${OVMF_VARS_TEMPLATE:-$(find_first /usr/share/OVMF/OVMF_VARS.fd /usr/share/ovmf/OVMF_VARS.fd /usr/share/qemu/OVMF_VARS.fd || true)}
+OVMF_CODE=${OVMF_CODE:-$(find_first /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF_CODE.fd || true)}
+OVMF_VARS_TEMPLATE=${OVMF_VARS_TEMPLATE:-$(find_first /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd /usr/share/ovmf/OVMF_VARS.fd /usr/share/qemu/OVMF_VARS.fd || true)}
 [ -n "$OVMF_CODE" ] && [ -f "$OVMF_CODE" ] || { echo "OVMF_CODE not found; set OVMF_CODE." >&2; exit 1; }
 [ -n "$OVMF_VARS_TEMPLATE" ] && [ -f "$OVMF_VARS_TEMPLATE" ] || { echo "OVMF_VARS_TEMPLATE not found; set OVMF_VARS_TEMPLATE." >&2; exit 1; }
 cp "$OVMF_VARS_TEMPLATE" "$ROOT/build/OVMF_VARS.fd"
