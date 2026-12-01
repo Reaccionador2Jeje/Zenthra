@@ -1,0 +1,38 @@
+name: Zenthra Genesis CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-x86_64-uefi:
+    name: Build x86_64 UEFI Genesis
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils gnu-efi qemu-system-x86 ovmf dosfstools mtools
+      - name: Source checks
+        run: make check
+      - name: Build bootloader and kernel
+        run: make all
+      - name: Build UEFI image
+        run: make image
+      - name: Verify artifacts
+        run: |
+          test -s build/zentboot/BOOTX64.EFI
+          test -s build/zhk/kernel.elf
+          test -s build/zenthra-0.1.0-x86_64-uefi.img
+          file build/zentboot/BOOTX64.EFI build/zhk/kernel.elf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenthra-genesis-x86_64-uefi
+          path: |
+            build/zentboot/BOOTX64.EFI
+            build/zhk/kernel.elf
+            build/zenthra-0.1.0-x86_64-uefi.img
+          if-no-files-found: error
