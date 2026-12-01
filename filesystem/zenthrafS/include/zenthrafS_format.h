@@ -17,7 +17,7 @@ struct zenthrafs_superblock_v0 {
     uint64_t root_object_id;
     uint64_t feature_compat, feature_incompat;
     uint32_t checksum_crc32c;
-    uint8_t reserved[4000];
+    uint8_t reserved[4012];
 };
 _Static_assert(sizeof(struct zenthrafs_superblock_v0) == ZENTHRAFS_BLOCK_SIZE,
                "ZenthraFS superblock must be exactly one block");
