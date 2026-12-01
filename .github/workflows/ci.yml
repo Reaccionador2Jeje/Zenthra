@@ -22,6 +22,8 @@ jobs:
         run: make all
       - name: Build UEFI image
         run: make image
+      - name: Boot smoke test in QEMU/OVMF
+        run: sh ./scripts/smoke-qemu.sh
       - name: Verify artifacts
         run: |
           test -s build/zentboot/BOOTX64.EFI
