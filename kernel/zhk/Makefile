@@ -8,9 +8,11 @@ $(OUT):
 	mkdir -p $@
 $(OUT)/entry.o: src/entry.S | $(OUT)
 	$(CC) -m64 -ffreestanding -c $< -o $@
-$(OUT)/kernel.o: src/kernel.c include/boot_info.h | $(OUT)
+$(OUT)/kernel.o: src/kernel.c include/boot_info.h include/memory.h include/hal/arch.h | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
-$(OUT)/kernel.elf: $(OUT)/entry.o $(OUT)/kernel.o linker.ld
-	$(LD) -nostdlib -z max-page-size=0x1000 -T linker.ld -Map $(OUT)/kernel.map $(OUT)/entry.o $(OUT)/kernel.o -o $@
+$(OUT)/memory.o: src/memory.c include/memory.h | $(OUT)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OUT)/kernel.elf: $(OUT)/entry.o $(OUT)/kernel.o $(OUT)/memory.o linker.ld
+	$(LD) -nostdlib -z max-page-size=0x1000 -T linker.ld -Map $(OUT)/kernel.map $(OUT)/entry.o $(OUT)/kernel.o $(OUT)/memory.o -o $@
 clean:
 	rm -rf $(OUT)
