@@ -38,3 +38,4 @@ jobs:
             build/zhk/kernel.elf
             build/zenthra-0.1.0-x86_64-uefi.img
           if-no-files-found: error
+          retention-days: 7
