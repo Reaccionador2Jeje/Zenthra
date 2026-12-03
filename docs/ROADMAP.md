@@ -9,8 +9,9 @@
 - [ ] QEMU/OVMF boot verified in CI.
 
 ## 0.2.0 Core
-- Physical memory map normalization and page-frame allocator.
-- Architecture HAL interfaces.
+- [x] Initial UEFI Conventional Memory page-frame allocator (4 KiB, first 4 GiB, bitmap).
+- [x] Initial x86_64 HAL primitives for CPU halt/pause and port I/O.
+- [ ] Full memory-map normalization and allocator synchronization (SMP-safe).
 - GDT/IDT and exception reporting.
 - Kernel panic diagnostics.
 
