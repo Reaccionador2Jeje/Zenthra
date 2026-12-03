@@ -8,6 +8,7 @@
 #define ZHK_BITMAP_BYTES (ZHK_PMM_MAX_PAGES / 8ULL)
 
 static uint8_t frame_bitmap[ZHK_BITMAP_BYTES];
+static uint8_t allocated_bitmap[ZHK_BITMAP_BYTES];
 static uint64_t free_page_count;
 
 static uint32_t read_u32(const uint8_t *p) {
@@ -25,6 +26,14 @@ static void set_page_used(uint64_t page, bool used) {
     if (used) frame_bitmap[page >> 3] |= mask;
     else frame_bitmap[page >> 3] &= (uint8_t)~mask;
 }
+static bool page_was_allocated(uint64_t page) {
+    return (allocated_bitmap[page >> 3] & (uint8_t)(1u << (page & 7u))) != 0;
+}
+static void set_page_allocated(uint64_t page, bool allocated) {
+    uint8_t mask = (uint8_t)(1u << (page & 7u));
+    if (allocated) allocated_bitmap[page >> 3] |= mask;
+    else allocated_bitmap[page >> 3] &= (uint8_t)~mask;
+}
 
 bool zhk_pmm_init(const void *memory_map, uint64_t memory_map_size,
                   uint64_t descriptor_size) {
@@ -33,7 +42,10 @@ bool zhk_pmm_init(const void *memory_map, uint64_t memory_map_size,
     if (!map || descriptor_size < 40 || memory_map_size == 0 ||
         memory_map_size % descriptor_size != 0) return false;
 
-    for (i = 0; i < ZHK_BITMAP_BYTES; ++i) frame_bitmap[i] = 0xffu;
+    for (i = 0; i < ZHK_BITMAP_BYTES; ++i) {
+        frame_bitmap[i] = 0xffu;
+        allocated_bitmap[i] = 0;
+    }
     free_page_count = 0;
 
     for (offset = 0; offset < memory_map_size; offset += descriptor_size) {
@@ -71,6 +83,7 @@ uint64_t zhk_pmm_alloc_page(void) {
          page < ZHK_PMM_MAX_PAGES; ++page) {
         if (!page_is_used(page)) {
             set_page_used(page, true);
+            set_page_allocated(page, true);
             --free_page_count;
             return page * ZHK_PAGE_SIZE;
         }
@@ -83,10 +96,12 @@ bool zhk_pmm_free_page(uint64_t physical_address) {
     if ((physical_address & (ZHK_PAGE_SIZE - 1)) != 0 ||
         physical_address >= ZHK_PMM_LIMIT) return false;
     page = physical_address / ZHK_PAGE_SIZE;
-    if (page < ZHK_PMM_RESERVED_LOW_PAGES || page_is_used(page))
-        return false;
-    /* A page is free only if it was released from a prior allocation. */
-    return false;
+    if (page < ZHK_PMM_RESERVED_LOW_PAGES || !page_is_used(page) ||
+        !page_was_allocated(page)) return false;
+    set_page_allocated(page, false);
+    set_page_used(page, false);
+    ++free_page_count;
+    return true;
 }
 
 uint64_t zhk_pmm_free_pages(void) {
